@@ -1,0 +1,11 @@
+# Task ID: 1
+# Title: 프로젝트 환경 설정 및 초기 구조 생성
+# Status: pending
+# Dependencies: None
+# Priority: high
+# Description: Python 3.9+ 기반 개발 환경을 구축하고 프로젝트 디렉토리 구조를 생성합니다.
+# Details:
+가상환경 생성, 필수 라이브러리 설치(Docling, PyMuPDF, EasyOCR, sentence-transformers, faiss, LangGraph, Qdrant, Jinja2, pycparser, tree-sitter-c, FastAPI, Gradio), 프로젝트 폴더 구조 생성(/src, /data, /templates, /tests, /docs), requirements.txt 작성, .gitignore 설정, 기본 설정 파일들 생성
+
+# Test Strategy:
+가상환경 활성화 테스트, 모든 라이브러리 import 성공 확인, 프로젝트 구조 검증

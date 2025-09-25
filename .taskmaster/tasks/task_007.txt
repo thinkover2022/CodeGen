@@ -1,0 +1,11 @@
+# Task ID: 7
+# Title: Jinja2 기반 C 코드 자동 생성 엔진 개발
+# Status: pending
+# Dependencies: 6
+# Priority: high
+# Description: 레지스터 설정을 기반으로 STM32 HAL/LL/Direct 방식의 C 초기화 코드를 자동 생성합니다.
+# Details:
+Jinja2 템플릿 엔진 설정, HAL/LL/Direct 접근 방식별 템플릿 작성, 비트 연산 자동 계산 로직, USART, GPIO, SPI, I2C, ADC, PWM 페리페럴 지원, 코드 포맷팅 및 주석 생성, 컴파일 가능한 코드 검증
+
+# Test Strategy:
+생성된 코드 컴파일 테스트, 주요 페리페럴별 기능 검증, 코드 품질 및 스타일 검사, 실제 하드웨어 테스트

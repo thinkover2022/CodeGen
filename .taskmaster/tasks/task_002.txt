@@ -1,0 +1,11 @@
+# Task ID: 2
+# Title: Docling 기반 PDF 문서 파서 구현
+# Status: pending
+# Dependencies: 1
+# Priority: high
+# Description: STM32 데이터시트 PDF에서 텍스트, 표, 이미지를 추출하는 파서를 구현합니다.
+# Details:
+Docling 라이브러리를 사용하여 PDF 구조 분석, 텍스트 추출 함수 구현, 표 데이터 파싱 로직 구현, 이미지 메타데이터 추출, JSON + Markdown 형태로 출력 구조화, 에러 핸들링 및 로깅 시스템 구현
+
+# Test Strategy:
+샘플 STM32 데이터시트로 파싱 테스트, 추출된 텍스트/표/이미지 정확도 검증, 다양한 PDF 형식 호환성 테스트

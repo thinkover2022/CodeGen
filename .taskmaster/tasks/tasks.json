@@ -1,0 +1,140 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "프로젝트 환경 설정 및 초기 구조 생성",
+        "description": "Python 3.9+ 기반 개발 환경을 구축하고 프로젝트 디렉토리 구조를 생성합니다.",
+        "details": "가상환경 생성, 필수 라이브러리 설치(Docling, PyMuPDF, EasyOCR, sentence-transformers, faiss, LangGraph, Qdrant, Jinja2, pycparser, tree-sitter-c, FastAPI, Gradio), 프로젝트 폴더 구조 생성(/src, /data, /templates, /tests, /docs), requirements.txt 작성, .gitignore 설정, 기본 설정 파일들 생성",
+        "testStrategy": "가상환경 활성화 테스트, 모든 라이브러리 import 성공 확인, 프로젝트 구조 검증",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": 2,
+        "title": "Docling 기반 PDF 문서 파서 구현",
+        "description": "STM32 데이터시트 PDF에서 텍스트, 표, 이미지를 추출하는 파서를 구현합니다.",
+        "details": "Docling 라이브러리를 사용하여 PDF 구조 분석, 텍스트 추출 함수 구현, 표 데이터 파싱 로직 구현, 이미지 메타데이터 추출, JSON + Markdown 형태로 출력 구조화, 에러 핸들링 및 로깅 시스템 구현",
+        "testStrategy": "샘플 STM32 데이터시트로 파싱 테스트, 추출된 텍스트/표/이미지 정확도 검증, 다양한 PDF 형식 호환성 테스트",
+        "priority": "high",
+        "dependencies": [
+          1
+        ],
+        "status": "in-progress",
+        "subtasks": []
+      },
+      {
+        "id": 3,
+        "title": "EasyOCR 기반 이미지 텍스트 인식 시스템 구현",
+        "description": "데이터시트 내 블록도 및 이미지에서 텍스트를 인식하고 구조화합니다.",
+        "details": "EasyOCR 초기화 및 설정, 이미지 전처리 파이프라인 구현, 텍스트 인식 정확도 향상 로직, 인식된 텍스트와 이미지 위치 매핑, image_meta.json 출력 형식 정의, 한글/영문 혼재 문서 처리",
+        "testStrategy": "다양한 품질의 이미지로 OCR 정확도 테스트, 블록도 텍스트 인식률 95% 이상 확인, 처리 속도 성능 테스트",
+        "priority": "medium",
+        "dependencies": [
+          2
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 4,
+        "title": "레지스터 정보 구조화 및 매핑 시스템 개발",
+        "description": "추출된 문서에서 레지스터 주소, 비트 필드, 기능 설명을 구조화하여 매핑합니다.",
+        "details": "레지스터 패턴 매칭 정규식 구현, 비트 필드 파싱 로직, 주소 매핑 알고리즘, 기능 설명 텍스트 연결, register_map.json 스키마 정의, 중복 제거 및 데이터 검증 로직",
+        "testStrategy": "STM32 주요 페리페럴 레지스터 정보 추출 정확도 95% 이상 검증, 비트 필드 계산 정확성 테스트, 데이터 무결성 검사",
+        "priority": "high",
+        "dependencies": [
+          2,
+          3
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 5,
+        "title": "Qdrant 벡터 데이터베이스 설정 및 임베딩 시스템 구축",
+        "description": "문서 내용을 벡터화하여 Qdrant에 저장하고 검색 가능한 시스템을 구축합니다.",
+        "details": "Qdrant 데이터베이스 설정 및 컬렉션 생성, bge-m3 모델을 사용한 텍스트 임베딩, 레지스터 정보 벡터화, 문서 섹션별 임베딩 저장, 메타데이터 인덱싱, 배치 처리 최적화",
+        "testStrategy": "벡터 저장 및 검색 기능 테스트, 임베딩 품질 검증, 대용량 문서 처리 성능 테스트, 검색 응답 시간 3초 이내 확인",
+        "priority": "high",
+        "dependencies": [
+          4
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 6,
+        "title": "LangGraph 기반 RAG 검색 시스템 구현",
+        "description": "자연어 질의를 처리하여 관련 레지스터 정보를 검색하는 RAG 시스템을 구현합니다.",
+        "details": "LangGraph 워크플로우 설계, 질의 분석 노드 구현, 벡터 검색 노드 구현, 컨텍스트 조합 로직, 검색 결과 랭킹 알고리즘, 관련 이미지 및 설명 통합 제공 기능",
+        "testStrategy": "다양한 자연어 질의로 검색 정확도 테스트, 응답 시간 성능 측정, 컨텍스트 관련성 평가, 사용자 질의 시나리오 테스트",
+        "priority": "high",
+        "dependencies": [
+          5
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 7,
+        "title": "Jinja2 기반 C 코드 자동 생성 엔진 개발",
+        "description": "레지스터 설정을 기반으로 STM32 HAL/LL/Direct 방식의 C 초기화 코드를 자동 생성합니다.",
+        "details": "Jinja2 템플릿 엔진 설정, HAL/LL/Direct 접근 방식별 템플릿 작성, 비트 연산 자동 계산 로직, USART, GPIO, SPI, I2C, ADC, PWM 페리페럴 지원, 코드 포맷팅 및 주석 생성, 컴파일 가능한 코드 검증",
+        "testStrategy": "생성된 코드 컴파일 테스트, 주요 페리페럴별 기능 검증, 코드 품질 및 스타일 검사, 실제 하드웨어 테스트",
+        "priority": "high",
+        "dependencies": [
+          6
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 8,
+        "title": "사용자 코드 학습 및 스타일 매칭 시스템 구현",
+        "description": "사용자 제공 예시 코드를 분석하여 개인화된 코드 스타일을 학습하고 적용합니다.",
+        "details": "tree-sitter-c를 사용한 C 코드 파싱, 함수/변수 명명 패턴 추출, sentence-transformers로 코드 의미 벡터화, faiss 기반 유사도 검색, 코드 스타일 패턴 학습, 개인화된 템플릿 생성",
+        "testStrategy": "다양한 코딩 스타일 학습 테스트, 유사도 매칭 정확도 검증, 생성 코드 스타일 일관성 확인, 사용자 만족도 평가",
+        "priority": "medium",
+        "dependencies": [
+          7
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 9,
+        "title": "FastAPI 기반 웹 API 서버 구현",
+        "description": "전체 시스템을 통합한 RESTful API 서버를 구현합니다.",
+        "details": "FastAPI 애플리케이션 구조 설계, PDF 업로드 엔드포인트, 질의 처리 API, 코드 생성 API, 파일 관리 API, 에러 핸들링 미들웨어, Rate limiting 구현, API 문서 자동 생성",
+        "testStrategy": "API 엔드포인트 기능 테스트, 동시 요청 처리 성능 테스트, 에러 처리 시나리오 검증, API 문서 정확성 확인",
+        "priority": "high",
+        "dependencies": [
+          8
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": 10,
+        "title": "Gradio 기반 웹 UI 및 통합 시스템 완성",
+        "description": "사용자 친화적인 웹 인터페이스를 구현하고 전체 시스템을 통합합니다.",
+        "details": "Gradio 웹 인터페이스 디자인, 파일 업로드 컴포넌트, 질의 입력 및 결과 표시, 실시간 코드 생성 미리보기, Syntax Highlighting, 생성 옵션 설정 UI, 전체 워크플로우 통합, 사용자 가이드 및 예시 제공",
+        "testStrategy": "전체 워크플로우 end-to-end 테스트, UI/UX 사용성 테스트, 다양한 브라우저 호환성 확인, 사용자 시나리오 기반 통합 테스트",
+        "priority": "high",
+        "dependencies": [
+          9
+        ],
+        "status": "pending",
+        "subtasks": []
+      }
+    ],
+    "metadata": {
+      "created": "2025-07-17T06:22:29.453Z",
+      "updated": "2025-07-17T06:50:11.554Z",
+      "description": "Tasks for master context"
+    }
+  }
+}

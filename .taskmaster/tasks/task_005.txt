@@ -1,0 +1,11 @@
+# Task ID: 5
+# Title: Qdrant 벡터 데이터베이스 설정 및 임베딩 시스템 구축
+# Status: pending
+# Dependencies: 4
+# Priority: high
+# Description: 문서 내용을 벡터화하여 Qdrant에 저장하고 검색 가능한 시스템을 구축합니다.
+# Details:
+Qdrant 데이터베이스 설정 및 컬렉션 생성, bge-m3 모델을 사용한 텍스트 임베딩, 레지스터 정보 벡터화, 문서 섹션별 임베딩 저장, 메타데이터 인덱싱, 배치 처리 최적화
+
+# Test Strategy:
+벡터 저장 및 검색 기능 테스트, 임베딩 품질 검증, 대용량 문서 처리 성능 테스트, 검색 응답 시간 3초 이내 확인

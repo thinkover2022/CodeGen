@@ -1,0 +1,11 @@
+# Task ID: 6
+# Title: LangGraph 기반 RAG 검색 시스템 구현
+# Status: pending
+# Dependencies: 5
+# Priority: high
+# Description: 자연어 질의를 처리하여 관련 레지스터 정보를 검색하는 RAG 시스템을 구현합니다.
+# Details:
+LangGraph 워크플로우 설계, 질의 분석 노드 구현, 벡터 검색 노드 구현, 컨텍스트 조합 로직, 검색 결과 랭킹 알고리즘, 관련 이미지 및 설명 통합 제공 기능
+
+# Test Strategy:
+다양한 자연어 질의로 검색 정확도 테스트, 응답 시간 성능 측정, 컨텍스트 관련성 평가, 사용자 질의 시나리오 테스트

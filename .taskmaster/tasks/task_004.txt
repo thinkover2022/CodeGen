@@ -1,0 +1,11 @@
+# Task ID: 4
+# Title: 레지스터 정보 구조화 및 매핑 시스템 개발
+# Status: pending
+# Dependencies: 2, 3
+# Priority: high
+# Description: 추출된 문서에서 레지스터 주소, 비트 필드, 기능 설명을 구조화하여 매핑합니다.
+# Details:
+레지스터 패턴 매칭 정규식 구현, 비트 필드 파싱 로직, 주소 매핑 알고리즘, 기능 설명 텍스트 연결, register_map.json 스키마 정의, 중복 제거 및 데이터 검증 로직
+
+# Test Strategy:
+STM32 주요 페리페럴 레지스터 정보 추출 정확도 95% 이상 검증, 비트 필드 계산 정확성 테스트, 데이터 무결성 검사

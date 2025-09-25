@@ -1,0 +1,11 @@
+# Task ID: 8
+# Title: 사용자 코드 학습 및 스타일 매칭 시스템 구현
+# Status: pending
+# Dependencies: 7
+# Priority: medium
+# Description: 사용자 제공 예시 코드를 분석하여 개인화된 코드 스타일을 학습하고 적용합니다.
+# Details:
+tree-sitter-c를 사용한 C 코드 파싱, 함수/변수 명명 패턴 추출, sentence-transformers로 코드 의미 벡터화, faiss 기반 유사도 검색, 코드 스타일 패턴 학습, 개인화된 템플릿 생성
+
+# Test Strategy:
+다양한 코딩 스타일 학습 테스트, 유사도 매칭 정확도 검증, 생성 코드 스타일 일관성 확인, 사용자 만족도 평가
