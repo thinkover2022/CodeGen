@@ -1,417 +1,174 @@
-# Task Master AI - Claude Code Integration Guide
+# CLAUDE.md
 
-## Essential Commands
+이 파일은 이 저장소에서 코드 작업을 할 때 Claude Code (claude.ai/code)에게 가이드를 제공합니다.
 
-### Core Workflow Commands
+## 프로젝트 개요
 
+PDF 목차 추출기 - STM32 데이터시트 처리를 위해 특별히 설계된 PDF 목차 추출 및 페이지 분석 풀스택 애플리케이션입니다. Python FastAPI 백엔드와 상세한 PDF 파싱 기능을 가진 Flutter 프론트엔드로 구성되어 있습니다.
+
+## 핵심 아키텍처
+
+### 백엔드 (Python FastAPI)
+- **메인 API**: `backend/main.py` - CORS 미들웨어가 포함된 FastAPI 서버
+- **PDF 파서**: `backend/parsers/` 디렉토리에 포함:
+  - `contents_analyzer.py` - PDF에서 목차 추출
+  - `enhanced_page_parser.py` - 텍스트, 벡터, 이미지 추출을 포함한 상세 페이지 분석
+- **주요 기능**: PDF 업로드, 목차 추출, 위치 데이터를 포함한 상세 페이지 콘텐츠 분석
+
+### 프론트엔드 (Flutter)
+- **진입점**: `flutter_app/lib/main.dart` - Riverpod 상태 관리가 포함된 MaterialApp
+- **핵심 아키텍처**:
+  - **Models**: `lib/models/` - 목차 항목 및 페이지 콘텐츠를 위한 데이터 구조
+  - **Providers**: `lib/providers/` - 상태 관리를 위한 Riverpod 프로바이더
+  - **Services**: `lib/services/api_service.dart` - 백엔드 통신을 위한 HTTP 클라이언트
+  - **Screens**: `lib/screens/` - UI 화면들 (홈, 페이지 콘텐츠 표시)
+  - **Widgets**: `lib/widgets/` - PDF 콘텐츠 렌더링을 위한 재사용 가능한 UI 컴포넌트
+
+### 주요 데이터 흐름
+1. Flutter UI를 통한 PDF 업로드 → FastAPI 백엔드
+2. 목차 추출 및 상세 페이지 분석을 위한 PyMuPDF 처리
+3. 정확한 렌더링을 위한 위치 데이터가 포함된 구조화된 JSON 응답
+4. 정밀한 위치 지정으로 텍스트, 벡터, 이미지를 렌더링하는 Flutter 위젯
+
+## 개발 명령어
+
+### 백엔드 설정 및 실행
 ```bash
-# Project Setup
-task-master init                                    # Initialize Task Master in current project
-task-master parse-prd .taskmaster/docs/prd.txt      # Generate tasks from PRD document
-task-master models --setup                        # Configure AI models interactively
+# 가상환경 생성 및 활성화
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+# venv\Scripts\activate   # Windows
 
-# Daily Development Workflow
-task-master list                                   # Show all tasks with status
-task-master next                                   # Get next available task to work on
-task-master show <id>                             # View detailed task information (e.g., task-master show 1.2)
-task-master set-status --id=<id> --status=done    # Mark task complete
+# 의존성 설치
+pip install -r backend/requirements.txt
 
-# Task Management
-task-master add-task --prompt="description" --research        # Add new task with AI assistance
-task-master expand --id=<id> --research --force              # Break task into subtasks
-task-master update-task --id=<id> --prompt="changes"         # Update specific task
-task-master update --from=<id> --prompt="changes"            # Update multiple tasks from ID onwards
-task-master update-subtask --id=<id> --prompt="notes"        # Add implementation notes to subtask
-
-# Analysis & Planning
-task-master analyze-complexity --research          # Analyze task complexity
-task-master complexity-report                      # View complexity analysis
-task-master expand --all --research               # Expand all eligible tasks
-
-# Dependencies & Organization
-task-master add-dependency --id=<id> --depends-on=<id>       # Add task dependency
-task-master move --from=<id> --to=<id>                       # Reorganize task hierarchy
-task-master validate-dependencies                            # Check for dependency issues
-task-master generate                                         # Update task markdown files (usually auto-called)
+# 백엔드 서버 실행
+cd backend && uvicorn main:app --reload --host 0.0.0.0 --port 8000
+# 또는 프로젝트 루트에서:
+source venv/bin/activate && uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-## Key Files & Project Structure
+### 프론트엔드 설정 및 실행
+```bash
+# Flutter 의존성 설치
+cd flutter_app && flutter pub get
 
-### Core Files
+# Flutter 앱 실행 (Linux 데스크톱)
+flutter run -d linux
 
-- `.taskmaster/tasks/tasks.json` - Main task data file (auto-managed)
-- `.taskmaster/config.json` - AI model configuration (use `task-master models` to modify)
-- `.taskmaster/docs/prd.txt` - Product Requirements Document for parsing
-- `.taskmaster/tasks/*.txt` - Individual task files (auto-generated from tasks.json)
-- `.env` - API keys for CLI usage
-
-### Claude Code Integration Files
-
-- `CLAUDE.md` - Auto-loaded context for Claude Code (this file)
-- `.claude/settings.json` - Claude Code tool allowlist and preferences
-- `.claude/commands/` - Custom slash commands for repeated workflows
-- `.mcp.json` - MCP server configuration (project-specific)
-
-### Directory Structure
-
-```
-project/
-├── .taskmaster/
-│   ├── tasks/              # Task files directory
-│   │   ├── tasks.json      # Main task database
-│   │   ├── task-1.md      # Individual task files
-│   │   └── task-2.md
-│   ├── docs/              # Documentation directory
-│   │   ├── prd.txt        # Product requirements
-│   ├── reports/           # Analysis reports directory
-│   │   └── task-complexity-report.json
-│   ├── templates/         # Template files
-│   │   └── example_prd.txt  # Example PRD template
-│   └── config.json        # AI models & settings
-├── .claude/
-│   ├── settings.json      # Claude Code configuration
-│   └── commands/         # Custom slash commands
-├── .env                  # API keys
-├── .mcp.json            # MCP configuration
-└── CLAUDE.md            # This file - auto-loaded by Claude Code
+# 다른 플랫폼에서 실행
+flutter run -d chrome     # 웹
+flutter run -d windows    # Windows 데스크톱
 ```
 
-## MCP Integration
+### 전체 시스템 시작
+```bash
+# 제공된 시작 스크립트 사용
+chmod +x start_all.sh
+./start_all.sh
+```
 
-Task Master provides an MCP server that Claude Code can connect to. Configure in `.mcp.json`:
+이 스크립트는 자동으로:
+- 포트 8000의 기존 프로세스 종료
+- 백그라운드에서 백엔드 시작
+- Flutter 프론트엔드 실행
+- 종료 시 정리 작업 처리
 
-```json
-{
-  "mcpServers": {
-    "task-master-ai": {
-      "command": "npx",
-      "args": ["-y", "--package=task-master-ai", "task-master-ai"],
-      "env": {
-        "ANTHROPIC_API_KEY": "your_key_here",
-        "PERPLEXITY_API_KEY": "your_key_here",
-        "OPENAI_API_KEY": "OPENAI_API_KEY_HERE",
-        "GOOGLE_API_KEY": "GOOGLE_API_KEY_HERE",
-        "XAI_API_KEY": "XAI_API_KEY_HERE",
-        "OPENROUTER_API_KEY": "OPENROUTER_API_KEY_HERE",
-        "MISTRAL_API_KEY": "MISTRAL_API_KEY_HERE",
-        "AZURE_OPENAI_API_KEY": "AZURE_OPENAI_API_KEY_HERE",
-        "OLLAMA_API_KEY": "OLLAMA_API_KEY_HERE"
-      }
-    }
+### 테스팅 및 개발
+```bash
+# 백엔드 API 테스트
+curl http://localhost:8000/health
+
+# Flutter 테스트
+cd flutter_app && flutter test
+
+# 백엔드(--reload)와 Flutter 개발 모두에서 핫 리로드가 활성화됨
+```
+
+## 중요한 구현 세부사항
+
+### PDF 처리 파이프라인
+백엔드는 정교한 파싱 기능을 가진 PyMuPDF를 사용합니다:
+- **텍스트 추출**: 첨자/위 첨자 감지 기능이 있는 문자 단위 위치 지정
+- **벡터 그래픽**: 스타일링이 포함된 PDF 드로잉 명령어에서 SVG 패스 생성
+- **이미지 처리**: PDF 레이아웃에서 정밀한 위치 지정을 통한 Base64 인코딩
+- **좌표계**: 정확한 Flutter 렌더링을 위한 PDF 좌표 공간 유지
+
+### 상태 관리 (Flutter)
+- **Riverpod**: 의존성 주입 및 상태 관리에 사용
+- **프로바이더 구조**: PDF 업로드 상태, 콘텐츠 분석 상태, API 서비스 프로바이더
+- **데이터 모델**: API 통신을 위한 JSON 직렬화가 포함된 강타입 모델
+
+### API 아키텍처
+- **파일 업로드**: 임시 파일 저장소가 포함된 멀티파트 폼 데이터
+- **콘텐츠 분석**: 레이어 콘텐츠(벡터→이미지→텍스트)를 포함한 상세 페이지 파싱
+- **응답 형식**: bbox 좌표, 메타데이터, 콘텐츠 데이터가 포함된 구조화된 JSON
+- **메모리 관리**: 리소스 관리를 위한 임시 파일 정리 엔드포인트
+
+### Flutter 렌더링 시스템
+- **Positioned 위젯**: PDF 좌표를 기반으로 한 절대 위치 지정
+- **커스텀 페인터**: SVG 패스 데이터에서 벡터 그래픽 렌더링
+- **이미지 렌더링**: 회전 및 크기 조정 지원이 포함된 Base64 이미지 표시
+- **텍스트 렌더링**: 첨자, 위 첨자, LaTeX를 지원하는 커스텀 텍스트 위젯
+
+## 주요 의존성
+
+### 백엔드
+- `fastapi` - 웹 프레임워크
+- `PyMuPDF` - PDF 처리 라이브러리  
+- `uvicorn` - ASGI 서버
+- `pydantic` - 데이터 검증 및 직렬화
+
+### 프론트엔드
+- `flutter_riverpod` - 상태 관리
+- `http` - API 클라이언트
+- `file_picker` - 파일 선택
+- `flutter_svg` - SVG 렌더링
+- `flutter_math_fork` - LaTeX 렌더링
+- `cached_network_image` - 이미지 캐싱
+
+## 일반적인 개발 패턴
+
+### 새로운 PDF 분석 기능 추가
+1. 새로운 추출 로직을 위해 `backend/parsers/`의 파서 확장
+2. `backend/main.py`에 해당하는 API 엔드포인트 추가
+3. 백엔드(Pydantic)와 프론트엔드(Dart) 모두에서 데이터 모델 업데이트
+4. 새로운 콘텐츠 타입 렌더링을 위한 Flutter 위젯 생성 또는 업데이트
+
+### API 통합 패턴
+```dart
+// ApiService에서
+Future<ResponseType> newEndpoint(RequestData data) async {
+  final response = await http.post(
+    Uri.parse('$baseUrl/new-endpoint'),
+    headers: {'Content-Type': 'application/json'},
+    body: jsonEncode(data.toJson()),
+  );
+  
+  if (response.statusCode == 200) {
+    return ResponseType.fromJson(jsonDecode(response.body));
+  } else {
+    throw Exception('오류: ${response.statusCode}');
   }
 }
 ```
 
-### Essential MCP Tools
-
-```javascript
-help; // = shows available taskmaster commands
-// Project setup
-initialize_project; // = task-master init
-parse_prd; // = task-master parse-prd
-
-// Daily workflow
-get_tasks; // = task-master list
-next_task; // = task-master next
-get_task; // = task-master show <id>
-set_task_status; // = task-master set-status
-
-// Task management
-add_task; // = task-master add-task
-expand_task; // = task-master expand
-update_task; // = task-master update-task
-update_subtask; // = task-master update-subtask
-update; // = task-master update
-
-// Analysis
-analyze_project_complexity; // = task-master analyze-complexity
-complexity_report; // = task-master complexity-report
+### 위젯 위치 지정 패턴
+```dart
+// 정밀한 위치 지정으로 PDF 콘텐츠 렌더링
+Positioned(
+  left: content.bbox[0],
+  top: content.bbox[1], 
+  width: content.bbox[2] - content.bbox[0],
+  height: content.bbox[3] - content.bbox[1],
+  child: ContentWidget(content: content),
+)
 ```
 
-## Claude Code Workflow Integration
-
-### Standard Development Workflow
-
-#### 1. Project Initialization
-
-```bash
-# Initialize Task Master
-task-master init
-
-# Create or obtain PRD, then parse it
-task-master parse-prd .taskmaster/docs/prd.txt
-
-# Analyze complexity and expand tasks
-task-master analyze-complexity --research
-task-master expand --all --research
-```
-
-If tasks already exist, another PRD can be parsed (with new information only!) using parse-prd with --append flag. This will add the generated tasks to the existing list of tasks..
-
-#### 2. Daily Development Loop
-
-```bash
-# Start each session
-task-master next                           # Find next available task
-task-master show <id>                     # Review task details
-
-# During implementation, check in code context into the tasks and subtasks
-task-master update-subtask --id=<id> --prompt="implementation notes..."
-
-# Complete tasks
-task-master set-status --id=<id> --status=done
-```
-
-#### 3. Multi-Claude Workflows
-
-For complex projects, use multiple Claude Code sessions:
-
-```bash
-# Terminal 1: Main implementation
-cd project && claude
-
-# Terminal 2: Testing and validation
-cd project-test-worktree && claude
-
-# Terminal 3: Documentation updates
-cd project-docs-worktree && claude
-```
-
-### Custom Slash Commands
-
-Create `.claude/commands/taskmaster-next.md`:
-
-```markdown
-Find the next available Task Master task and show its details.
-
-Steps:
-
-1. Run `task-master next` to get the next task
-2. If a task is available, run `task-master show <id>` for full details
-3. Provide a summary of what needs to be implemented
-4. Suggest the first implementation step
-```
-
-Create `.claude/commands/taskmaster-complete.md`:
-
-```markdown
-Complete a Task Master task: $ARGUMENTS
-
-Steps:
-
-1. Review the current task with `task-master show $ARGUMENTS`
-2. Verify all implementation is complete
-3. Run any tests related to this task
-4. Mark as complete: `task-master set-status --id=$ARGUMENTS --status=done`
-5. Show the next available task with `task-master next`
-```
-
-## Tool Allowlist Recommendations
-
-Add to `.claude/settings.json`:
-
-```json
-{
-  "allowedTools": [
-    "Edit",
-    "Bash(task-master *)",
-    "Bash(git commit:*)",
-    "Bash(git add:*)",
-    "Bash(npm run *)",
-    "mcp__task_master_ai__*"
-  ]
-}
-```
-
-## Configuration & Setup
-
-### API Keys Required
-
-At least **one** of these API keys must be configured:
-
-- `ANTHROPIC_API_KEY` (Claude models) - **Recommended**
-- `PERPLEXITY_API_KEY` (Research features) - **Highly recommended**
-- `OPENAI_API_KEY` (GPT models)
-- `GOOGLE_API_KEY` (Gemini models)
-- `MISTRAL_API_KEY` (Mistral models)
-- `OPENROUTER_API_KEY` (Multiple models)
-- `XAI_API_KEY` (Grok models)
-
-An API key is required for any provider used across any of the 3 roles defined in the `models` command.
-
-### Model Configuration
-
-```bash
-# Interactive setup (recommended)
-task-master models --setup
-
-# Set specific models
-task-master models --set-main claude-3-5-sonnet-20241022
-task-master models --set-research perplexity-llama-3.1-sonar-large-128k-online
-task-master models --set-fallback gpt-4o-mini
-```
-
-## Task Structure & IDs
-
-### Task ID Format
-
-- Main tasks: `1`, `2`, `3`, etc.
-- Subtasks: `1.1`, `1.2`, `2.1`, etc.
-- Sub-subtasks: `1.1.1`, `1.1.2`, etc.
-
-### Task Status Values
-
-- `pending` - Ready to work on
-- `in-progress` - Currently being worked on
-- `done` - Completed and verified
-- `deferred` - Postponed
-- `cancelled` - No longer needed
-- `blocked` - Waiting on external factors
-
-### Task Fields
-
-```json
-{
-  "id": "1.2",
-  "title": "Implement user authentication",
-  "description": "Set up JWT-based auth system",
-  "status": "pending",
-  "priority": "high",
-  "dependencies": ["1.1"],
-  "details": "Use bcrypt for hashing, JWT for tokens...",
-  "testStrategy": "Unit tests for auth functions, integration tests for login flow",
-  "subtasks": []
-}
-```
-
-## Claude Code Best Practices with Task Master
-
-### Context Management
-
-- Use `/clear` between different tasks to maintain focus
-- This CLAUDE.md file is automatically loaded for context
-- Use `task-master show <id>` to pull specific task context when needed
-
-### Iterative Implementation
-
-1. `task-master show <subtask-id>` - Understand requirements
-2. Explore codebase and plan implementation
-3. `task-master update-subtask --id=<id> --prompt="detailed plan"` - Log plan
-4. `task-master set-status --id=<id> --status=in-progress` - Start work
-5. Implement code following logged plan
-6. `task-master update-subtask --id=<id> --prompt="what worked/didn't work"` - Log progress
-7. `task-master set-status --id=<id> --status=done` - Complete task
-
-### Complex Workflows with Checklists
-
-For large migrations or multi-step processes:
-
-1. Create a markdown PRD file describing the new changes: `touch task-migration-checklist.md` (prds can be .txt or .md)
-2. Use Taskmaster to parse the new prd with `task-master parse-prd --append` (also available in MCP)
-3. Use Taskmaster to expand the newly generated tasks into subtasks. Consdier using `analyze-complexity` with the correct --to and --from IDs (the new ids) to identify the ideal subtask amounts for each task. Then expand them.
-4. Work through items systematically, checking them off as completed
-5. Use `task-master update-subtask` to log progress on each task/subtask and/or updating/researching them before/during implementation if getting stuck
-
-### Git Integration
-
-Task Master works well with `gh` CLI:
-
-```bash
-# Create PR for completed task
-gh pr create --title "Complete task 1.2: User authentication" --body "Implements JWT auth system as specified in task 1.2"
-
-# Reference task in commits
-git commit -m "feat: implement JWT auth (task 1.2)"
-```
-
-### Parallel Development with Git Worktrees
-
-```bash
-# Create worktrees for parallel task development
-git worktree add ../project-auth feature/auth-system
-git worktree add ../project-api feature/api-refactor
-
-# Run Claude Code in each worktree
-cd ../project-auth && claude    # Terminal 1: Auth work
-cd ../project-api && claude     # Terminal 2: API work
-```
-
-## Troubleshooting
-
-### AI Commands Failing
-
-```bash
-# Check API keys are configured
-cat .env                           # For CLI usage
-
-# Verify model configuration
-task-master models
-
-# Test with different model
-task-master models --set-fallback gpt-4o-mini
-```
-
-### MCP Connection Issues
-
-- Check `.mcp.json` configuration
-- Verify Node.js installation
-- Use `--mcp-debug` flag when starting Claude Code
-- Use CLI as fallback if MCP unavailable
-
-### Task File Sync Issues
-
-```bash
-# Regenerate task files from tasks.json
-task-master generate
-
-# Fix dependency issues
-task-master fix-dependencies
-```
-
-DO NOT RE-INITIALIZE. That will not do anything beyond re-adding the same Taskmaster core files.
-
-## Important Notes
-
-### AI-Powered Operations
-
-These commands make AI calls and may take up to a minute:
-
-- `parse_prd` / `task-master parse-prd`
-- `analyze_project_complexity` / `task-master analyze-complexity`
-- `expand_task` / `task-master expand`
-- `expand_all` / `task-master expand --all`
-- `add_task` / `task-master add-task`
-- `update` / `task-master update`
-- `update_task` / `task-master update-task`
-- `update_subtask` / `task-master update-subtask`
-
-### File Management
-
-- Never manually edit `tasks.json` - use commands instead
-- Never manually edit `.taskmaster/config.json` - use `task-master models`
-- Task markdown files in `tasks/` are auto-generated
-- Run `task-master generate` after manual changes to tasks.json
-
-### Claude Code Session Management
-
-- Use `/clear` frequently to maintain focused context
-- Create custom slash commands for repeated Task Master workflows
-- Configure tool allowlist to streamline permissions
-- Use headless mode for automation: `claude -p "task-master next"`
-
-### Multi-Task Updates
-
-- Use `update --from=<id>` to update multiple future tasks
-- Use `update-task --id=<id>` for single task updates
-- Use `update-subtask --id=<id>` for implementation logging
-
-### Research Mode
-
-- Add `--research` flag for research-based AI enhancement
-- Requires a research model API key like Perplexity (`PERPLEXITY_API_KEY`) in environment
-- Provides more informed task creation and updates
-- Recommended for complex technical tasks
-
----
-
-_This guide ensures Claude Code has immediate access to Task Master's essential functionality for agentic development workflows._
+## 파일 구조 참고사항
+
+- `backend/parsers/__init__.py`는 주요 파서 함수들을 임포트하고 익스포트
+- `flutter_app/lib/`는 표준 Flutter 프로젝트 구조를 따름
+- 임시 파일은 시스템 임시 디렉토리에 저장됨 (백엔드에서 정리 처리)
+- `flutter_app/build/`의 빌드 아티팩트는 버전 관리에서 제외되어야 함
+- Python 가상환경 `venv/`는 버전 관리에서 제외되어야 함
