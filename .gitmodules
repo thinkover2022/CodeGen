@@ -1,0 +1,6 @@
+[submodule "backend"]
+	path = backend
+	url = https://github.com/thinkover2022/CodeGen-Backend.git
+[submodule "flutter_app"]
+	path = flutter_app
+	url = https://github.com/thinkover2022/CodeGen-Frontend.git
